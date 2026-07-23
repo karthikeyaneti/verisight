@@ -1,0 +1,30 @@
+# === Orchestration ===
+langgraph>=0.3.0
+langchain-core>=0.3.0
+langchain-anthropic
+langchain-community
+
+# === Vector Store / RAG ===
+chromadb>=0.5.0
+sentence-transformers
+
+# === Waveform Parsing (Rust-accelerated) ===
+pywellen
+
+# === RTL Parsing ===
+pyverilog
+
+# === Report Generation ===
+jinja2
+weasyprint  # optional: for PDF export
+
+# === Data & Validation ===
+pydantic>=2.0
+
+# === CLI & Config ===
+typer
+python-dotenv
+
+# === Testing ===
+pytest
+pytest-asyncio

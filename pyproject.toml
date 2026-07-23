@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "verisight"
+version = "0.1.0"
+description = "Multi-Agent AI System for Post-Simulation VLSI Triage"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "Uday"},
+]
+keywords = ["vlsi", "verification", "triage", "ai", "uvm", "langgraph"]
+
+dependencies = [
+    # === Orchestration ===
+    "langgraph>=0.3.0",
+    "langchain-core>=0.3.0",
+    "langchain-anthropic",
+    "langchain-community",
+
+    # === Vector Store / RAG ===
+    "chromadb>=0.5.0",
+    "sentence-transformers",
+
+    # === Waveform Parsing (Rust-accelerated) ===
+    "pywellen",
+
+    # === RTL Parsing ===
+    "pyverilog",
+
+    # === Report Generation ===
+    "jinja2",
+
+    # === Data & Validation ===
+    "pydantic>=2.0",
+
+    # === CLI & Config ===
+    "typer",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+pdf = ["weasyprint"]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "ruff",
+    "mypy",
+]
+
+[project.scripts]
+verisight = "src.main:app"
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true

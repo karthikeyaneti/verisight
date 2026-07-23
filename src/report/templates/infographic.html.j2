@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        /* ── Base Reset & Typography ─────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg-primary: #0f1117;
+            --bg-card: #1a1d27;
+            --bg-card-hover: #22263a;
+            --border: #2a2e3f;
+            --text-primary: #e4e6f0;
+            --text-secondary: #8b8fa3;
+            --accent-blue: #4a90d9;
+            --accent-orange: #e67e22;
+            --accent-green: #27ae60;
+            --accent-purple: #8e44ad;
+            --accent-red: #e74c3c;
+            --accent-yellow: #f1c40f;
+            --accent-teal: #1abc9c;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        /* ── Header ──────────────────────────────────────────── */
+        .report-header {
+            background: linear-gradient(135deg, #1a1d27 0%, #2a2e4a 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem 2.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-meta {
+            display: flex;
+            gap: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .header-meta span { display: flex; align-items: center; gap: 0.4rem; }
+
+        .confidence-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .confidence-high { background: rgba(39, 174, 96, 0.2); color: var(--accent-green); border: 1px solid var(--accent-green); }
+        .confidence-med  { background: rgba(241, 196, 15, 0.2); color: var(--accent-yellow); border: 1px solid var(--accent-yellow); }
+        .confidence-low  { background: rgba(231, 76, 60, 0.2); color: var(--accent-red); border: 1px solid var(--accent-red); }
+
+        /* ── Cards ────────────────────────────────────────────── */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.5rem;
+            transition: background 0.2s ease;
+        }
+
+        .card:hover { background: var(--bg-card-hover); }
+
+        .card h2 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .card h2 .icon { font-size: 1.3rem; }
+
+        /* ── Diagnosis Section ────────────────────────────────── */
+        .diagnosis-box {
+            background: rgba(74, 144, 217, 0.08);
+            border-left: 4px solid var(--accent-blue);
+            border-radius: 0 8px 8px 0;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .fix-box {
+            background: rgba(39, 174, 96, 0.08);
+            border-left: 4px solid var(--accent-green);
+            border-radius: 0 8px 8px 0;
+            padding: 1.2rem 1.5rem;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .fix-box strong, .diagnosis-box strong {
+            display: block;
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+        }
+
+        /* ── Grid Layout ─────────────────────────────────────── */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 900px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+
+        /* ── Stats Row ───────────────────────────────────────── */
+        .stats-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            flex: 1;
+            min-width: 140px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.2rem;
+            text-align: center;
+        }
+
+        .stat-card .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 0.3rem;
+        }
+
+        .stat-blue  .stat-value { color: var(--accent-blue); }
+        .stat-orange .stat-value { color: var(--accent-orange); }
+        .stat-green  .stat-value { color: var(--accent-green); }
+        .stat-purple .stat-value { color: var(--accent-purple); }
+
+        /* ── Error Table ─────────────────────────────────────── */
+        .error-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .error-table th {
+            text-align: left;
+            padding: 0.7rem 1rem;
+            border-bottom: 2px solid var(--border);
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+
+        .error-table td {
+            padding: 0.6rem 1rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        .error-table tr:hover { background: rgba(255,255,255,0.03); }
+
+        .sev-fatal   { color: var(--accent-red); font-weight: 700; }
+        .sev-error   { color: var(--accent-orange); font-weight: 600; }
+        .sev-warning { color: var(--accent-yellow); }
+
+        .category-tag {
+            display: inline-block;
+            padding: 0.15rem 0.6rem;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background: rgba(142, 68, 173, 0.15);
+            color: var(--accent-purple);
+        }
+
+        /* ── Code Snippets ───────────────────────────────────── */
+        .code-block {
+            background: #0d1117;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 0.82rem;
+            overflow-x: auto;
+            white-space: pre;
+            color: #c9d1d9;
+            margin: 0.8rem 0;
+        }
+
+        .code-block .fault-line {
+            background: rgba(231, 76, 60, 0.15);
+            display: block;
+            margin: 0 -1rem;
+            padding: 0 1rem;
+            border-left: 3px solid var(--accent-red);
+        }
+
+        /* ── RTL Correlation Cards ───────────────────────────── */
+        .rtl-card {
+            background: rgba(230, 126, 34, 0.06);
+            border: 1px solid rgba(230, 126, 34, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .rtl-card .rtl-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.6rem;
+        }
+
+        .rtl-card .rtl-location {
+            font-weight: 600;
+            color: var(--accent-orange);
+        }
+
+        .rtl-card .rtl-confidence {
+            font-size: 0.8rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 10px;
+            background: rgba(230, 126, 34, 0.15);
+        }
+
+        /* ── RAG Matches ─────────────────────────────────────── */
+        .rag-match {
+            display: flex;
+            gap: 1rem;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .rag-match:last-child { border-bottom: none; }
+
+        .rag-similarity {
+            min-width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .rag-high { background: rgba(39, 174, 96, 0.2); color: var(--accent-green); }
+        .rag-med  { background: rgba(241, 196, 15, 0.2); color: var(--accent-yellow); }
+        .rag-low  { background: rgba(231, 76, 60, 0.2); color: var(--accent-red); }
+
+        .rag-details { flex: 1; }
+        .rag-details .bug-id { font-weight: 600; color: var(--accent-teal); }
+        .rag-details .fix-pattern {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.3rem;
+        }
+
+        /* ── Timeline ────────────────────────────────────────── */
+        .timeline-container {
+            position: relative;
+            padding: 1rem 0;
+            overflow-x: auto;
+        }
+
+        .timeline-bar {
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            position: relative;
+            margin: 2rem 0 3rem;
+        }
+
+        .timeline-event {
+            position: absolute;
+            top: -8px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            transform: translateX(-50%);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .timeline-event:hover { transform: translateX(-50%) scale(1.4); }
+        .timeline-event.fatal { background: var(--accent-red); }
+        .timeline-event.error { background: var(--accent-orange); }
+        .timeline-event.warning { background: var(--accent-yellow); }
+
+        .timeline-label {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            white-space: nowrap;
+            color: var(--text-secondary);
+        }
+
+        /* ── Waveform Signal Table ───────────────────────────── */
+        .signal-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .signal-table th {
+            text-align: left;
+            padding: 0.5rem 0.8rem;
+            border-bottom: 2px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+        }
+
+        .signal-table td {
+            padding: 0.4rem 0.8rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .value-x { color: var(--accent-red); font-weight: 700; }
+        .value-normal { color: var(--accent-green); }
+
+        /* ── Footer ──────────────────────────────────────────── */
+        .report-footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border);
+            margin-top: 2rem;
+        }
+
+        /* ── Collapsible Sections ────────────────────────────── */
+        .collapsible-header {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .collapsible-header::after {
+            content: '▼';
+            float: right;
+            font-size: 0.7rem;
+            transition: transform 0.3s;
+            color: var(--text-secondary);
+        }
+
+        .collapsible-header.collapsed::after {
+            transform: rotate(-90deg);
+        }
+
+        .collapsible-content {
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .collapsible-content.collapsed {
+            max-height: 0 !important;
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- ═══ HEADER ═══════════════════════════════════════════ -->
+    <header class="report-header">
+        <div>
+            <h1>🔬 VeriSight Triage Report</h1>
+            <div class="header-meta">
+                <span>📅 {{ generated_at }}</span>
+                <span>⏱️ {{ execution_time }}</span>
+                <span>📄 {{ log_path | e }}</span>
+            </div>
+        </div>
+        {% if confidence_score is not none %}
+        <div class="confidence-badge {% if confidence_score >= 0.7 %}confidence-high{% elif confidence_score >= 0.4 %}confidence-med{% else %}confidence-low{% endif %}">
+            Confidence: {{ confidence_pct }}%
+        </div>
+        {% endif %}
+    </header>
+
+    <!-- ═══ STATS ROW ════════════════════════════════════════ -->
+    <div class="stats-row">
+        <div class="stat-card stat-blue">
+            <div class="stat-value">{{ n_errors }}</div>
+            <div class="stat-label">Errors Parsed</div>
+        </div>
+        <div class="stat-card stat-orange">
+            <div class="stat-value">{{ n_correlations }}</div>
+            <div class="stat-label">RTL Correlations</div>
+        </div>
+        <div class="stat-card stat-green">
+            <div class="stat-value">{{ n_waveform }}</div>
+            <div class="stat-label">Waveform Points</div>
+        </div>
+        <div class="stat-card stat-purple">
+            <div class="stat-value">{{ n_rag }}</div>
+            <div class="stat-label">RAG Matches</div>
+        </div>
+    </div>
+
+    <!-- ═══ DIAGNOSIS ════════════════════════════════════════ -->
+    <div class="card">
+        <h2><span class="icon">📋</span> Root Cause Diagnosis</h2>
+        <div class="diagnosis-box">
+            <strong>Analysis</strong>
+            {{ root_cause_summary | e }}
+        </div>
+        <div class="fix-box">
+            <strong>🛠️ Fix Suggestion</strong>
+            {{ fix_suggestion | e }}
+        </div>
+    </div>
+
+    <!-- ═══ ERROR TIMELINE ═══════════════════════════════════ -->
+    {% if timeline %}
+    <div class="card">
+        <h2><span class="icon">📊</span> Error Timeline</h2>
+        <div class="timeline-container">
+            <div class="timeline-bar" id="timeline-bar">
+                {% set min_time = timeline[0].time if timeline else 0 %}
+                {% set max_time = timeline[-1].time if timeline else 1 %}
+                {% set time_range = max_time - min_time if max_time != min_time else 1 %}
+                {% for event in timeline %}
+                {% set pos = ((event.time - min_time) / time_range * 90 + 5) %}
+                <div class="timeline-event {% if 'FATAL' in event.severity %}fatal{% elif 'ERROR' in event.severity %}error{% else %}warning{% endif %}"
+                     style="left: {{ pos }}%"
+                     title="{{ event.error_id }}: {{ event.message | e }}">
+                    <div class="timeline-label">{{ event.time }}ns</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="grid-2">
+
+        <!-- ═══ ERROR TABLE ══════════════════════════════════ -->
+        <div class="card">
+            <h2 class="collapsible-header" onclick="toggleCollapse(this)">
+                <span class="icon">🔍</span> Parsed Errors ({{ n_errors }})
+            </h2>
+            <div class="collapsible-content">
+                <table class="error-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Severity</th>
+                            <th>Category</th>
+                            <th>Message</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for error in errors[:20] %}
+                        <tr>
+                            {% if error is mapping %}
+                            <td>{{ error.error_id }}</td>
+                            <td class="{% if error.severity == 'UVM_FATAL' %}sev-fatal{% elif error.severity == 'UVM_ERROR' %}sev-error{% else %}sev-warning{% endif %}">
+                                {{ error.severity }}
+                            </td>
+                            <td><span class="category-tag">{{ error.category }}</span></td>
+                            <td>{{ error.message[:100] | e }}</td>
+                            {% else %}
+                            <td>{{ error.error_id }}</td>
+                            <td class="{% if error.severity == 'UVM_FATAL' %}sev-fatal{% elif error.severity == 'UVM_ERROR' %}sev-error{% else %}sev-warning{% endif %}">
+                                {{ error.severity }}
+                            </td>
+                            <td><span class="category-tag">{{ error.category }}</span></td>
+                            <td>{{ error.message[:100] | e }}</td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% if n_errors > 20 %}
+                <p style="padding: 0.5rem 1rem; color: var(--text-secondary); font-size: 0.85rem;">
+                    ... and {{ n_errors - 20 }} more errors (see JSON report for full list)
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ═══ RTL CORRELATIONS ═════════════════════════════ -->
+        <div class="card">
+            <h2 class="collapsible-header" onclick="toggleCollapse(this)">
+                <span class="icon">📁</span> RTL Correlations ({{ n_correlations }})
+            </h2>
+            <div class="collapsible-content">
+                {% if rtl_correlations %}
+                    {% for corr in rtl_correlations[:10] %}
+                    <div class="rtl-card">
+                        <div class="rtl-header">
+                            {% if corr is mapping %}
+                            <span class="rtl-location">{{ corr.module_name }}:{{ corr.line_number }}</span>
+                            <span class="rtl-confidence">{{ (corr.confidence * 100) | int }}% match</span>
+                            {% else %}
+                            <span class="rtl-location">{{ corr.module_name }}:{{ corr.line_number }}</span>
+                            <span class="rtl-confidence">{{ (corr.confidence * 100) | int }}% match</span>
+                            {% endif %}
+                        </div>
+                        {% if corr is mapping and corr.code_snippet %}
+                        <div class="code-block">{{ corr.code_snippet | e }}</div>
+                        {% elif corr is not mapping and corr.code_snippet %}
+                        <div class="code-block">{{ corr.code_snippet | e }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="color: var(--text-secondary);">No RTL files provided or no correlations found.</p>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+    <div class="grid-2">
+
+        <!-- ═══ WAVEFORM EVIDENCE ════════════════════════════ -->
+        <div class="card">
+            <h2 class="collapsible-header" onclick="toggleCollapse(this)">
+                <span class="icon">📈</span> Waveform Evidence ({{ n_waveform }})
+            </h2>
+            <div class="collapsible-content">
+                {% if waveform_evidence %}
+                    {% for w in waveform_evidence[:5] %}
+                    <div style="margin-bottom: 1rem;">
+                        {% if w is mapping %}
+                        <strong style="color: var(--accent-green);">{{ w.error_id }}</strong>
+                        <span style="color: var(--text-secondary); font-size: 0.85rem;">
+                            ({{ w.signals | length }} signals, ±{{ w.failure_window_ns }}ns)
+                        </span>
+                        {% if w.anomalies_detected %}
+                        <ul style="margin-top: 0.4rem; padding-left: 1.2rem;">
+                            {% for a in w.anomalies_detected[:5] %}
+                            <li style="font-size: 0.85rem; color: var(--accent-yellow);">{{ a | e }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                        {% else %}
+                        <strong style="color: var(--accent-green);">{{ w.error_id }}</strong>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="color: var(--text-secondary);">No VCD file provided or no waveform analysis available.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ═══ RAG MATCHES ══════════════════════════════════ -->
+        <div class="card">
+            <h2 class="collapsible-header" onclick="toggleCollapse(this)">
+                <span class="icon">🧠</span> Similar Past Bugs ({{ n_rag }})
+            </h2>
+            <div class="collapsible-content">
+                {% if rag_matches %}
+                    {% for match in rag_matches %}
+                    <div class="rag-match">
+                        {% if match is mapping %}
+                        <div class="rag-similarity {% if match.similarity >= 0.7 %}rag-high{% elif match.similarity >= 0.4 %}rag-med{% else %}rag-low{% endif %}">
+                            {{ (match.similarity * 100) | int }}%
+                        </div>
+                        <div class="rag-details">
+                            <div><span class="bug-id">{{ match.bug_id }}</span></div>
+                            <div>{{ match.description | e }}</div>
+                            <div class="fix-pattern">💡 {{ match.fix_pattern | e }}</div>
+                        </div>
+                        {% else %}
+                        <div class="rag-similarity {% if match.similarity >= 0.7 %}rag-high{% elif match.similarity >= 0.4 %}rag-med{% else %}rag-low{% endif %}">
+                            {{ (match.similarity * 100) | int }}%
+                        </div>
+                        <div class="rag-details">
+                            <div><span class="bug-id">{{ match.bug_id }}</span></div>
+                            <div>{{ match.description | e }}</div>
+                            <div class="fix-pattern">💡 {{ match.fix_pattern | e }}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="color: var(--text-secondary);">No similar bugs found in knowledge base.</p>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ═══ PIPELINE WARNINGS ════════════════════════════════ -->
+    {% if pipeline_errors %}
+    <div class="card" style="border-color: rgba(231, 76, 60, 0.3);">
+        <h2><span class="icon">⚠️</span> Pipeline Warnings</h2>
+        <ul style="padding-left: 1.2rem;">
+            {% for err in pipeline_errors %}
+            <li style="color: var(--accent-yellow); font-size: 0.9rem; margin-bottom: 0.3rem;">{{ err | e }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- ═══ FOOTER ═══════════════════════════════════════════ -->
+    <footer class="report-footer">
+        <p>Generated by <strong>VeriSight v0.1.0</strong> — Multi-Agent AI VLSI Triage System</p>
+        <p>{{ generated_at }} · Execution time: {{ execution_time }}</p>
+    </footer>
+
+    <!-- ═══ JavaScript ═══════════════════════════════════════ -->
+    <script>
+        function toggleCollapse(header) {
+            header.classList.toggle('collapsed');
+            const content = header.nextElementSibling;
+            if (content) {
+                content.classList.toggle('collapsed');
+                if (!content.classList.contains('collapsed')) {
+                    content.style.maxHeight = content.scrollHeight + 'px';
+                }
+            }
+        }
+
+        // Initialize collapsible sections
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.collapsible-content').forEach(el => {
+                el.style.maxHeight = el.scrollHeight + 'px';
+            });
+        });
+    </script>
+
+</body>
+</html>

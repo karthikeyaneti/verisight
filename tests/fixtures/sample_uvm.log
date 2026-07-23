@@ -1,0 +1,72 @@
+----------------------------------------------------------------
+UVM_INFO @ 0 ns : reporter [RNTST] Running test basic_alu_test...
+UVM_INFO @ 0 ns : uvm_test_top.env.agent.driver [DRIVER] Starting drive sequence
+UVM_INFO @ 100 ns : uvm_test_top.env.agent.monitor [MONITOR] Transaction observed: addr=0x10, data=0xFF
+UVM_INFO @ 200 ns : uvm_test_top.env.scoreboard [SCBD] Comparison passed: expected=0xFF, actual=0xFF
+UVM_INFO @ 500 ns : uvm_test_top.env.agent.driver [DRIVER] Driving transaction #5
+UVM_WARNING @ 750 ns : uvm_test_top.env.agent.monitor [MONITOR] Signal tb.dut.cpu_core.alu.result shows unexpected value
+UVM_ERROR @ 1000 ns : uvm_test_top.env.scoreboard [SCBD_MISMATCH] Scoreboard mismatch: expected=0x1A, actual=0xXX on tb.dut.cpu_core.alu.result
+UVM_ERROR @ 1050 ns : uvm_test_top.env.agent.monitor [X_DETECT] X-propagation detected on signal tb.dut.cpu_core.alu.operand_a — value is 'x
+UVM_ERROR @ 1100 ns : uvm_test_top.env.scoreboard [SCBD_MISMATCH] Scoreboard mismatch: expected=0x2B, actual=0xXX on tb.dut.cpu_core.alu.result
+UVM_ERROR @ 1200 ns : reporter [ASSERT_FAIL] Assertion failed: alu_output_valid at time 1200 ns — SVA property alu_out_valid_check violated
+UVM_ERROR @ 1250 ns : uvm_test_top.env.agent.monitor [X_DETECT] X-propagation detected on signal tb.dut.cpu_core.pipeline.stage2_reg — value is 'x
+UVM_ERROR @ 1300 ns : uvm_test_top.env.scoreboard [SCBD_MISMATCH] Scoreboard mismatch: expected=0x3C, actual=0xXX on tb.dut.cpu_core.alu.result
+UVM_ERROR @ 1350 ns : uvm_test_top.env.agent.monitor [X_DETECT] X-propagation detected on signal tb.dut.cpu_core.alu.carry_out — value is 'x
+UVM_ERROR @ 1400 ns : reporter [ASSERT_FAIL] Assertion failed: pipeline_data_valid at time 1400 ns — concurrent assertion on tb.dut.cpu_core.pipeline.valid
+UVM_WARNING @ 1450 ns : uvm_test_top.env.coverage [COV_WARN] Functional coverage target not met for alu_opcode_cross: 45% (target: 80%)
+UVM_ERROR @ 1500 ns : uvm_test_top.env.scoreboard [SCBD_MISMATCH] Scoreboard mismatch: expected=0x4D, actual=0xXX
+UVM_ERROR @ 1550 ns : uvm_test_top.env.agent.monitor [X_DETECT] X-propagation detected on signal tb.dut.cpu_core.alu.zero_flag — value is 'x
+UVM_ERROR @ 1600 ns : reporter [ASSERT_FAIL] Assertion failed: alu_zero_flag_check at time 1600 ns
+UVM_ERROR @ 1650 ns : uvm_test_top.env.agent.monitor [X_DETECT] X-propagation detected on signal tb.dut.cpu_core.decode.opcode — value is 'x
+UVM_ERROR @ 1700 ns : uvm_test_top.env.scoreboard [SCBD_MISMATCH] Scoreboard mismatch: expected=0x5E, actual=0xXX on tb.dut.cpu_core.alu.result
+UVM_ERROR @ 1750 ns : reporter [ASSERT_FAIL] Assertion failed: decode_valid at time 1750 ns — SVA property decode_opcode_valid violated
+UVM_ERROR @ 1800 ns : uvm_test_top.env.agent.monitor [X_DETECT] X-propagation detected on signal tb.dut.cpu_core.regfile.read_data1
+UVM_ERROR @ 1850 ns : uvm_test_top.env.scoreboard [SCBD_MISMATCH] Scoreboard mismatch: expected=0x6F, actual=0x00
+UVM_ERROR @ 1900 ns : uvm_test_top.env.agent.monitor [X_DETECT] X-propagation on tb.dut.cpu_core.alu.operand_b
+UVM_ERROR @ 1950 ns : uvm_test_top.env.scoreboard [SCBD_MISMATCH] Scoreboard mismatch: expected=0x70, actual=0xXX
+UVM_ERROR @ 2000 ns : reporter [ASSERT_FAIL] Assertion failed: regfile_read_valid at time 2000 ns
+UVM_ERROR @ 2050 ns : uvm_test_top.env.agent.monitor [X_DETECT] X-propagation detected on signal tb.dut.cpu_core.pipeline.stage1_reg
+UVM_ERROR @ 2100 ns : uvm_test_top.env.scoreboard [SCBD_MISMATCH] Scoreboard mismatch: expected=0x81, actual=0xXX on tb.dut.cpu_core.alu.result
+UVM_ERROR @ 2150 ns : uvm_test_top.env.agent.monitor [X_DETECT] X-propagation on tb.dut.cpu_core.alu.overflow
+UVM_ERROR @ 2200 ns : reporter [ASSERT_FAIL] Assertion failed: overflow_check at time 2200 ns — arithmetic overflow detected
+UVM_ERROR @ 2250 ns : uvm_test_top.env.scoreboard [SCBD_MISMATCH] Scoreboard mismatch: expected=0x92, actual=0xXX
+UVM_ERROR @ 2300 ns : uvm_test_top.env.agent.monitor [X_DETECT] X-propagation detected on signal tb.dut.cpu_core.ctrl.alu_ctrl
+UVM_ERROR @ 2350 ns : uvm_test_top.env.scoreboard [SCBD_MISMATCH] Scoreboard mismatch: expected=0xA3, actual=0xXX
+UVM_ERROR @ 2400 ns : reporter [ASSERT_FAIL] Assertion failed: ctrl_alu_op_valid at time 2400 ns
+UVM_WARNING @ 2450 ns : uvm_test_top.env.agent.driver [DRIVER_WARN] Driver detected backpressure — ready signal deasserted for 5 cycles
+UVM_ERROR @ 2500 ns : uvm_test_top.env.agent.monitor [X_DETECT] X-propagation on tb.dut.cpu_core.memory.mem_data_out
+UVM_ERROR @ 2550 ns : uvm_test_top.env.scoreboard [SCBD_MISMATCH] Scoreboard mismatch: expected=0xB4, actual=0xXX
+UVM_ERROR @ 2600 ns : uvm_test_top.env.agent.monitor [X_DETECT] X-propagation on tb.dut.cpu_core.memory.mem_addr
+UVM_ERROR @ 2650 ns : reporter [ASSERT_FAIL] Assertion failed: mem_access_valid at time 2650 ns — memory address X during read
+UVM_ERROR @ 2700 ns : uvm_test_top.env.scoreboard [SCBD_MISMATCH] Scoreboard mismatch: expected=0xC5, actual=0xXX
+UVM_ERROR @ 2750 ns : uvm_test_top.env.agent.monitor [X_DETECT] X-propagation on tb.dut.cpu_core.writeback.wr_data
+UVM_ERROR @ 2800 ns : uvm_test_top.env.scoreboard [SCBD_MISMATCH] Scoreboard mismatch: expected=0xD6, actual=0xXX
+UVM_ERROR @ 2850 ns : reporter [ASSERT_FAIL] Assertion failed: writeback_valid at time 2850 ns
+UVM_ERROR @ 2900 ns : uvm_test_top.env.agent.monitor [X_DETECT] X-propagation on tb.dut.cpu_core.pipeline.flush_signal
+UVM_ERROR @ 2950 ns : uvm_test_top.env.scoreboard [SCBD_MISMATCH] Scoreboard mismatch: expected=0xE7, actual=0xXX
+UVM_ERROR @ 3000 ns : uvm_test_top.env.agent.monitor [X_DETECT] X-propagation on tb.dut.cpu_core.hazard_unit.forward_sel
+UVM_ERROR @ 3050 ns : reporter [ASSERT_FAIL] Assertion failed: hazard_forward_valid at time 3050 ns
+UVM_ERROR @ 3100 ns : uvm_test_top.env.scoreboard [SCBD_MISMATCH] Scoreboard mismatch: expected=0xF8, actual=0xXX on tb.dut.cpu_core.alu.result
+UVM_FATAL @ 3150 ns : uvm_test_top.env.scoreboard [SCBD_FATAL] Too many mismatches (15). Aborting test.
+UVM_FATAL @ 3200 ns : reporter [PHASEOUT] Phase timeout — run phase exceeded maximum duration of 5000 ns
+UVM_FATAL @ 3200 ns : reporter [TEST_DONE] UVM_FATAL count: 2, UVM_ERROR count: 38, UVM_WARNING count: 3
+UVM_INFO @ 3200 ns : reporter [TEST_DONE] ** UVM TEST FAILED **
+--- UVM Report Summary ---
+** Report counts by severity
+UVM_INFO :   5
+UVM_WARNING :   3
+UVM_ERROR :  38
+UVM_FATAL :   2
+** Report counts by id
+[RNTST]        1
+[DRIVER]       2
+[MONITOR]      2
+[SCBD]         1
+[COV_WARN]     1
+[DRIVER_WARN]  1
+[SCBD_MISMATCH] 15
+[X_DETECT]     15
+[ASSERT_FAIL]  10
+[SCBD_FATAL]    1
+[PHASEOUT]      1
+[TEST_DONE]     2

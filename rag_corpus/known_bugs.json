@@ -1,0 +1,204 @@
+{
+  "bugs": [
+    {
+      "id": "BUG-001",
+      "category": "x_propagation",
+      "description": "Uninitialized flip-flop in reset domain crossing causes X to propagate through ALU datapath",
+      "symptoms": ["UVM_ERROR", "assertion failure", "X on output bus", "scoreboard mismatch"],
+      "root_cause": "Missing reset initialization for pipeline register stage_2_reg",
+      "fix_pattern": "Add async reset to stage_2_reg in always_ff block: always_ff @(posedge clk or negedge rst_n)",
+      "rtl_module": "alu_pipeline",
+      "tags": ["reset", "CDC", "X-propagation", "pipeline", "flip-flop"]
+    },
+    {
+      "id": "BUG-002",
+      "category": "x_propagation",
+      "description": "Uninitialized RAM content read during boot causes X to propagate to data bus",
+      "symptoms": ["UVM_ERROR", "X on data bus", "memory read returns X"],
+      "root_cause": "SRAM block not pre-loaded with known values before first read access",
+      "fix_pattern": "Add initial block to preload RAM: initial $readmemh('init.hex', mem_array)",
+      "rtl_module": "sram_controller",
+      "tags": ["memory", "initialization", "X-propagation", "boot"]
+    },
+    {
+      "id": "BUG-003",
+      "category": "x_propagation",
+      "description": "Synchronizer metastability window causes X capture in CDC path",
+      "symptoms": ["UVM_WARNING", "metastable signal", "X in destination domain"],
+      "root_cause": "Single flip-flop synchronizer instead of required double-FF for CDC",
+      "fix_pattern": "Replace single-FF sync with double-FF synchronizer: add extra pipeline stage in destination clock domain",
+      "rtl_module": "cdc_sync",
+      "tags": ["CDC", "synchronizer", "metastability", "X-propagation", "clock-domain"]
+    },
+    {
+      "id": "BUG-004",
+      "category": "x_propagation",
+      "description": "Floating input pin on unused module port propagates Z→X through logic gates",
+      "symptoms": ["X on downstream logic", "UVM_ERROR in monitor"],
+      "root_cause": "Unconnected input port left floating — synthesizes to high-Z, which gate-level sim treats as X",
+      "fix_pattern": "Tie unused inputs to known values: .unused_port(1'b0) or .unused_port(1'b1)",
+      "rtl_module": "top_level",
+      "tags": ["floating-input", "X-propagation", "port", "connectivity"]
+    },
+    {
+      "id": "BUG-005",
+      "category": "x_propagation",
+      "description": "Power-gating reset sequence error leaves retention registers in unknown state",
+      "symptoms": ["X after power-up", "assertion failure on valid signals"],
+      "root_cause": "Retention register restore sequence not completing before logic resumes operation",
+      "fix_pattern": "Ensure power_ok signal assertion precedes retention restore, add handshake protocol",
+      "rtl_module": "power_controller",
+      "tags": ["power-gating", "retention", "reset", "X-propagation"]
+    },
+    {
+      "id": "BUG-006",
+      "category": "uvm_phase_error",
+      "description": "Objection dropped too early causes premature test termination before all transactions complete",
+      "symptoms": ["UVM_FATAL", "test ends early", "missing scoreboard comparisons"],
+      "root_cause": "Driver drops objection immediately after sending last sequence item, before response is received",
+      "fix_pattern": "Move objection drop to after sequence.wait_for_sequences() or use drain_time",
+      "rtl_module": "N/A",
+      "tags": ["UVM", "objection", "phase", "lifecycle", "drain-time"]
+    },
+    {
+      "id": "BUG-007",
+      "category": "uvm_phase_error",
+      "description": "Phase timeout causes simulation hang — run_phase exceeds watchdog limit",
+      "symptoms": ["UVM_FATAL", "phase timeout", "simulation hang"],
+      "root_cause": "Infinite loop in driver or missing phase objection mechanism prevents phase from ending",
+      "fix_pattern": "Add phase timeout override: set_drain_time(this, 100ns) and ensure all components drop objections",
+      "rtl_module": "N/A",
+      "tags": ["UVM", "phase", "timeout", "watchdog", "hang"]
+    },
+    {
+      "id": "BUG-008",
+      "category": "uvm_phase_error",
+      "description": "Build-phase config not available at connect-phase causes null object access",
+      "symptoms": ["UVM_FATAL", "null pointer", "config_db get failed"],
+      "root_cause": "uvm_config_db::set called in build_phase of parent, but child's connect_phase tries to get before parent's build completes",
+      "fix_pattern": "Move config_db::get to build_phase, not connect_phase. Use super.build_phase(phase) first.",
+      "rtl_module": "N/A",
+      "tags": ["UVM", "config_db", "phase", "ordering", "build"]
+    },
+    {
+      "id": "BUG-009",
+      "category": "config_db_error",
+      "description": "String path typo in uvm_config_db::set/get causes silent config mismatch",
+      "symptoms": ["UVM_ERROR", "unexpected behavior", "config value is default"],
+      "root_cause": "Hierarchical path string in config_db::set doesn't match the get path — often due to typo or hierarchy change",
+      "fix_pattern": "Use `uvm_config_db#(T)::set(this, 'child.*', ...)` with wildcard, or verify paths with uvm_config_db::dump()",
+      "rtl_module": "N/A",
+      "tags": ["UVM", "config_db", "typo", "hierarchy", "string-path"]
+    },
+    {
+      "id": "BUG-010",
+      "category": "config_db_error",
+      "description": "Config set after component build causes component to use default values",
+      "symptoms": ["unexpected default behavior", "config appears to be ignored"],
+      "root_cause": "Parent sets config in run_phase but child reads it in build_phase (already passed)",
+      "fix_pattern": "Move all config_db::set calls to build_phase of the parent component",
+      "rtl_module": "N/A",
+      "tags": ["UVM", "config_db", "ordering", "phase", "build"]
+    },
+    {
+      "id": "BUG-011",
+      "category": "tlm_socket_error",
+      "description": "TLM analysis port not connected to subscriber causes simulation crash",
+      "symptoms": ["UVM_FATAL", "port not connected", "null handle"],
+      "root_cause": "Analysis port declared but subscriber not instantiated or connected in connect_phase",
+      "fix_pattern": "Add subscriber instantiation in build_phase and ap.connect(subscriber.analysis_export) in connect_phase",
+      "rtl_module": "N/A",
+      "tags": ["UVM", "TLM", "analysis-port", "connectivity", "subscriber"]
+    },
+    {
+      "id": "BUG-012",
+      "category": "tlm_socket_error",
+      "description": "Blocking TLM put on non-blocking export causes simulation deadlock",
+      "symptoms": ["simulation hang", "TLM error", "blocking vs non-blocking mismatch"],
+      "root_cause": "Driver uses blocking_put but sequencer has nonblocking transport — interface mismatch",
+      "fix_pattern": "Match TLM interface types: use uvm_blocking_put_port with uvm_blocking_put_imp",
+      "rtl_module": "N/A",
+      "tags": ["UVM", "TLM", "blocking", "deadlock", "interface"]
+    },
+    {
+      "id": "BUG-013",
+      "category": "assertion_failure",
+      "description": "SVA property timeout due to incorrect clock specification in assertion",
+      "symptoms": ["assertion timeout", "UVM_ERROR", "SVA failure"],
+      "root_cause": "Concurrent assertion uses wrong clock — assertion never sees the triggering event",
+      "fix_pattern": "Verify assertion clock matches the signal domain: assert property (@(posedge correct_clk) ...)",
+      "rtl_module": "protocol_checker",
+      "tags": ["SVA", "assertion", "clock", "timeout", "concurrent"]
+    },
+    {
+      "id": "BUG-014",
+      "category": "assertion_failure",
+      "description": "AXI handshake protocol violation — VALID asserted but READY never responds",
+      "symptoms": ["assertion failure", "protocol error", "AXI timeout"],
+      "root_cause": "Slave module deasserts READY during burst transfer, violating AXI spec that READY must eventually be asserted",
+      "fix_pattern": "Add timeout mechanism: if READY not asserted within N cycles, generate error. Fix slave FSM to not deassert READY mid-burst.",
+      "rtl_module": "axi_slave",
+      "tags": ["AXI", "protocol", "handshake", "assertion", "VALID-READY"]
+    },
+    {
+      "id": "BUG-015",
+      "category": "assertion_failure",
+      "description": "FIFO overflow assertion fires due to missing backpressure handling",
+      "symptoms": ["FIFO full", "data loss", "assertion failure"],
+      "root_cause": "Write logic does not check FIFO full flag before pushing data",
+      "fix_pattern": "Add full flag check: if (!fifo_full) fifo_push(data). Also add assertion: assert property (!wr_en || !full)",
+      "rtl_module": "async_fifo",
+      "tags": ["FIFO", "overflow", "backpressure", "assertion"]
+    },
+    {
+      "id": "BUG-016",
+      "category": "scoreboard_mismatch",
+      "description": "Scoreboard mismatch due to incorrect transaction ordering in out-of-order completion",
+      "symptoms": ["UVM_ERROR", "scoreboard mismatch", "expected != actual"],
+      "root_cause": "Scoreboard uses FIFO ordering but DUT supports out-of-order completion — wrong comparison",
+      "fix_pattern": "Change scoreboard to use associative array keyed by transaction ID instead of FIFO",
+      "rtl_module": "N/A",
+      "tags": ["scoreboard", "ordering", "out-of-order", "mismatch", "UVM"]
+    },
+    {
+      "id": "BUG-017",
+      "category": "x_propagation",
+      "description": "Uninitialized latch infers unknown state that propagates to control path",
+      "symptoms": ["X on control signals", "FSM stuck", "UVM_ERROR"],
+      "root_cause": "Incomplete case statement in combinational always block infers latch — synthesis warning ignored",
+      "fix_pattern": "Add default case or use always_comb with full case coverage. Alternatively use 'full_case' attribute.",
+      "rtl_module": "controller_fsm",
+      "tags": ["latch", "X-propagation", "FSM", "incomplete-case", "synthesis"]
+    },
+    {
+      "id": "BUG-018",
+      "category": "assertion_failure",
+      "description": "Clock domain crossing causes assertion to fire spuriously during synchronization delay",
+      "symptoms": ["assertion failure", "CDC warning", "intermittent failures"],
+      "root_cause": "Assertion checking signal validity spans two clock domains without accounting for synchronization latency",
+      "fix_pattern": "Add synchronization latency allowance: assert property (@(posedge dst_clk) $past(signal, SYNC_STAGES) ...)",
+      "rtl_module": "cdc_checker",
+      "tags": ["CDC", "assertion", "synchronization", "latency", "clock-domain"]
+    },
+    {
+      "id": "BUG-019",
+      "category": "timeout",
+      "description": "FSM deadlock causes simulation to hang — FSM enters unreachable state",
+      "symptoms": ["simulation hang", "timeout", "FSM stuck"],
+      "root_cause": "State transition logic has unreachable state due to incorrect condition — FSM gets stuck",
+      "fix_pattern": "Add default transition to IDLE state. Add watchdog timer. Review FSM state diagram for completeness.",
+      "rtl_module": "main_fsm",
+      "tags": ["FSM", "deadlock", "unreachable-state", "timeout", "hang"]
+    },
+    {
+      "id": "BUG-020",
+      "category": "assertion_failure",
+      "description": "Arithmetic overflow in datapath causes incorrect computation results",
+      "symptoms": ["scoreboard mismatch", "assertion failure", "incorrect output"],
+      "root_cause": "32-bit addition used for values that can exceed 32-bit range — silent truncation",
+      "fix_pattern": "Widen intermediate result: wire [32:0] sum = {1'b0, a} + {1'b0, b}; use sum[32] as carry",
+      "rtl_module": "datapath",
+      "tags": ["overflow", "arithmetic", "truncation", "datapath", "width"]
+    }
+  ]
+}
