@@ -147,16 +147,34 @@ class ReportGenerator:
                         "time": sim_time,
                         "error_id": e.get("error_id"),
                         "severity": e.get("severity"),
-                        "message": e.get("message", "")[:80],
+                        "category": e.get("category", "General"),
+                        "message": e.get("message", "")[:120],
                     })
             elif e.timestamp_sim is not None:
                 timeline.append({
                     "time": e.timestamp_sim,
                     "error_id": e.error_id,
                     "severity": e.severity,
-                    "message": e.message[:80],
+                    "category": e.category.value if hasattr(e.category, "value") else str(e.category),
+                    "message": e.message[:120],
                 })
         timeline.sort(key=lambda t: t["time"])
+
+        # Timeline Ticks Calculation for clean non-overlapping axis ruler
+        timeline_ticks = []
+        if timeline:
+            min_t = timeline[0]["time"]
+            max_t = timeline[-1]["time"]
+            if min_t == max_t:
+                timeline_ticks = [min_t]
+            else:
+                step = max(1, (max_t - min_t) // 5)
+                timeline_ticks = list(range(min_t, max_t + 1, step))
+                if timeline_ticks[-1] < max_t:
+                    timeline_ticks.append(max_t)
+
+        raw_summary = state.root_cause_summary or "No analysis available"
+        raw_fix = state.fix_suggestion or "No suggestion available"
 
         return {
             "title": f"VeriSight Triage Report",
@@ -167,8 +185,10 @@ class ReportGenerator:
             "log_path": state.log_path,
             "rtl_paths": state.rtl_paths,
             "vcd_path": state.vcd_path or "Not provided",
-            "root_cause_summary": state.root_cause_summary or "No analysis available",
-            "fix_suggestion": state.fix_suggestion or "No suggestion available",
+            "root_cause_summary": raw_summary,
+            "formatted_root_cause": _format_text_to_html(raw_summary),
+            "fix_suggestion": raw_fix,
+            "formatted_fix": _format_text_to_html(raw_fix),
             "confidence_score": state.confidence_score,
             "confidence_pct": f"{(state.confidence_score or 0) * 100:.0f}",
             "errors": state.parsed_errors,
@@ -182,5 +202,75 @@ class ReportGenerator:
             "rag_matches": state.rag_matches,
             "n_rag": len(state.rag_matches),
             "timeline": timeline,
+            "timeline_ticks": timeline_ticks,
             "pipeline_errors": state.pipeline_errors,
         }
+
+
+def _format_text_to_html(text: str) -> str:
+    """Format plain text or markdown-style analysis into structured, highly readable HTML."""
+    if not text:
+        return ""
+
+    import re
+
+    # Escape raw html safety
+    text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+    # Re-enable allowed markup & inline code `code` -> <code>code</code>
+    text = re.sub(r'`([^`]+)`', r'<code class="inline-code">\1</code>', text)
+
+    # Highlight severity keywords
+    text = re.sub(r'\b(UVM_FATAL|FATAL)\b', r'<span class="badge-fatal">\1</span>', text)
+    text = re.sub(r'\b(UVM_ERROR|ERROR)\b', r'<span class="badge-error">\1</span>', text)
+    text = re.sub(r'\b(UVM_WARNING|WARNING)\b', r'<span class="badge-warning">\1</span>', text)
+
+    # Highlight file:line references like alu_pipeline.v:47
+    text = re.sub(
+        r'\b([a-zA-Z0-9_\-]+\.(?:v|sv|vh|cpp|h)):(\d+)\b',
+        r'<span class="file-ref">📄 \1:\2</span>',
+        text,
+    )
+
+    lines = text.strip().split("\n")
+    formatted_blocks = []
+    in_list = False
+
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            if in_list:
+                formatted_blocks.append("</ul>")
+                in_list = False
+            continue
+
+        # Check if line is a bullet point or numbered item
+        bullet_match = re.match(r'^(?:[\-\*\•]|\d+[\.\)])\s+(.*)', stripped)
+        if bullet_match:
+            item_text = bullet_match.group(1)
+            # Bold key terms before colon (e.g. "Primary Cause: ...")
+            item_text = re.sub(r'^([^:]+):', r'<strong>\1:</strong>', item_text)
+            if not in_list:
+                formatted_blocks.append('<ul class="analysis-list">')
+                in_list = True
+            formatted_blocks.append(f"<li>{item_text}</li>")
+        else:
+            if in_list:
+                formatted_blocks.append("</ul>")
+                in_list = False
+            # Header-like line ending with colon or starting with hashtag
+            if stripped.endswith(":") or stripped.startswith("#"):
+                clean_hdr = stripped.lstrip("#").strip().rstrip(":")
+                formatted_blocks.append(
+                    f'<h4 class="analysis-subtitle">▸ {clean_hdr}</h4>'
+                )
+            else:
+                formatted_blocks.append(
+                    f'<p class="analysis-paragraph">{stripped}</p>'
+                )
+
+    if in_list:
+        formatted_blocks.append("</ul>")
+
+    return "".join(formatted_blocks)
+

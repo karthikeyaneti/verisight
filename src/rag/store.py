@@ -212,13 +212,21 @@ class BugKnowledgeStore:
 # LangGraph Node
 # ---------------------------------------------------------------------------
 
-def rag_lookup_node(state: Dict[str, Any]) -> Dict[str, Any]:
+def _to_dict(state) -> Dict[str, Any]:
+    """Normalize state to a dict — handles both dict and Pydantic model."""
+    if isinstance(state, dict):
+        return state
+    return state.model_dump()
+
+
+def rag_lookup_node(state) -> Dict[str, Any]:
     """
     LangGraph node: Query RAG store for similar past bugs.
 
     Reads:  state["parsed_errors"]
     Writes: state["rag_matches"]
     """
+    state = _to_dict(state)
     logger.info("🧠 RAG Lookup: searching knowledge base for similar bugs")
 
     parsed_errors = state.get("parsed_errors", [])

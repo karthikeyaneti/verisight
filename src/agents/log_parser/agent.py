@@ -114,13 +114,21 @@ def _guess_category_from_regex(entry: RawLogEntry) -> ErrorCategory:
         return ErrorCategory.UNKNOWN
 
 
-def log_parser_node(state: Dict[str, Any]) -> Dict[str, Any]:
+def _to_dict(state) -> Dict[str, Any]:
+    """Normalize state to a dict — handles both dict and Pydantic model."""
+    if isinstance(state, dict):
+        return state
+    return state.model_dump()
+
+
+def log_parser_node(state) -> Dict[str, Any]:
     """
     LangGraph node: Parse UVM simulation log and extract structured errors.
 
     Reads:  state["log_path"]
     Writes: state["parsed_errors"]
     """
+    state = _to_dict(state)
     log_path = state.get("log_path", "")
     logger.info(f"🔍 Log Parser Agent: reading {log_path}")
 

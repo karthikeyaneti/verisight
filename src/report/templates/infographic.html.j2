@@ -106,29 +106,116 @@
         .diagnosis-box {
             background: rgba(74, 144, 217, 0.08);
             border-left: 4px solid var(--accent-blue);
-            border-radius: 0 8px 8px 0;
-            padding: 1.2rem 1.5rem;
-            margin-bottom: 1rem;
-            font-size: 0.95rem;
+            border-radius: 0 10px 10px 0;
+            padding: 1.4rem 1.8rem;
+            margin-bottom: 1.2rem;
+            font-size: 0.96rem;
             line-height: 1.7;
+            color: #d1d5db;
         }
 
         .fix-box {
             background: rgba(39, 174, 96, 0.08);
             border-left: 4px solid var(--accent-green);
-            border-radius: 0 8px 8px 0;
-            padding: 1.2rem 1.5rem;
-            font-size: 0.95rem;
+            border-radius: 0 10px 10px 0;
+            padding: 1.4rem 1.8rem;
+            font-size: 0.96rem;
             line-height: 1.7;
+            color: #d1d5db;
         }
 
-        .fix-box strong, .diagnosis-box strong {
-            display: block;
-            margin-bottom: 0.4rem;
+        .fix-box .box-title, .diagnosis-box .box-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.8rem;
             text-transform: uppercase;
-            font-size: 0.75rem;
-            letter-spacing: 0.05em;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
             color: var(--text-secondary);
+        }
+
+        .analysis-list {
+            list-style: none;
+            padding-left: 0;
+            margin: 0.6rem 0;
+        }
+
+        .analysis-list li {
+            position: relative;
+            padding-left: 1.4rem;
+            margin-bottom: 0.6rem;
+            line-height: 1.6;
+        }
+
+        .analysis-list li::before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: var(--accent-blue);
+            font-weight: bold;
+        }
+
+        .fix-box .analysis-list li::before {
+            color: var(--accent-green);
+        }
+
+        .analysis-subtitle {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #f3f4f6;
+            margin: 1rem 0 0.4rem;
+        }
+
+        .analysis-paragraph {
+            margin-bottom: 0.6rem;
+        }
+
+        .inline-code {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(255, 255, 255, 0.1);
+            color: #58a6ff;
+            padding: 0.15rem 0.45rem;
+            border-radius: 4px;
+            font-size: 0.86rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .file-ref {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(230, 126, 34, 0.15);
+            color: #f0883e;
+            padding: 0.15rem 0.45rem;
+            border-radius: 4px;
+            font-size: 0.84rem;
+        }
+
+        .badge-fatal {
+            background: rgba(231, 76, 60, 0.2);
+            color: #ff6b6b;
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-error {
+            background: rgba(230, 126, 34, 0.2);
+            color: #ff9f43;
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-warning {
+            background: rgba(241, 196, 15, 0.2);
+            color: #feca57;
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
         }
 
         /* ── Grid Layout ─────────────────────────────────────── */
@@ -302,44 +389,138 @@
         }
 
         /* ── Timeline ────────────────────────────────────────── */
-        .timeline-container {
-            position: relative;
-            padding: 1rem 0;
-            overflow-x: auto;
+        .timeline-wrapper {
+            padding: 1rem 0.5rem 0.5rem;
         }
 
-        .timeline-bar {
-            height: 4px;
-            background: var(--border);
-            border-radius: 2px;
+        .timeline-track-container {
             position: relative;
-            margin: 2rem 0 3rem;
+            margin: 2rem 0 3.5rem;
+            padding: 0 10px;
+        }
+
+        .timeline-track {
+            height: 6px;
+            background: linear-gradient(90deg, #1f2430 0%, #2a2e4a 100%);
+            border-radius: 4px;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
         .timeline-event {
             position: absolute;
-            top: -8px;
+            top: -7px;
             width: 20px;
             height: 20px;
             border-radius: 50%;
             transform: translateX(-50%);
             cursor: pointer;
-            transition: transform 0.2s;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2;
+            border: 2px solid var(--bg-card);
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
         }
 
-        .timeline-event:hover { transform: translateX(-50%) scale(1.4); }
-        .timeline-event.fatal { background: var(--accent-red); }
-        .timeline-event.error { background: var(--accent-orange); }
-        .timeline-event.warning { background: var(--accent-yellow); }
+        .timeline-event:hover {
+            transform: translateX(-50%) scale(1.5);
+            z-index: 10;
+        }
 
-        .timeline-label {
+        .timeline-event.fatal { background: var(--accent-red); box-shadow: 0 0 8px rgba(231, 76, 60, 0.6); }
+        .timeline-event.error { background: var(--accent-orange); box-shadow: 0 0 8px rgba(230, 126, 34, 0.6); }
+        .timeline-event.warning { background: var(--accent-yellow); box-shadow: 0 0 8px rgba(241, 196, 15, 0.6); }
+
+        /* Hover Tooltip for Dots */
+        .timeline-event::after {
+            content: attr(data-tooltip);
             position: absolute;
-            top: 20px;
+            bottom: 28px;
             left: 50%;
-            transform: translateX(-50%);
-            font-size: 0.7rem;
+            transform: translateX(-50%) translateY(4px);
+            background: #0d1117;
+            color: #f3f4f6;
+            padding: 0.4rem 0.7rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
             white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.2s ease;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .timeline-event:hover::after {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Non-overlapping Ruler Ticks */
+        .timeline-ruler {
+            position: absolute;
+            top: 14px;
+            left: 10px;
+            right: 10px;
+            height: 20px;
+        }
+
+        .timeline-tick {
+            position: absolute;
+            transform: translateX(-50%);
+            font-size: 0.72rem;
             color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .timeline-tick::before {
+            content: "";
+            width: 1px;
+            height: 6px;
+            background: var(--border);
+            margin-bottom: 4px;
+        }
+
+        /* Timeline Event Stream Grid */
+        .timeline-stream {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 0.8rem;
+            margin-top: 1.5rem;
+            max-height: 280px;
+            overflow-y: auto;
+            padding-right: 0.4rem;
+        }
+
+        .timeline-stream-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem 0.9rem;
+            font-size: 0.82rem;
+            transition: border-color 0.2s;
+        }
+
+        .timeline-stream-item:hover {
+            border-color: var(--accent-blue);
+            background: rgba(74, 144, 217, 0.05);
+        }
+
+        .stream-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.3rem;
+        }
+
+        .stream-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            color: var(--accent-blue);
+            font-size: 0.78rem;
         }
 
         /* ── Waveform Signal Table ───────────────────────────── */
@@ -450,33 +631,64 @@
     <div class="card">
         <h2><span class="icon">📋</span> Root Cause Diagnosis</h2>
         <div class="diagnosis-box">
-            <strong>Analysis</strong>
-            {{ root_cause_summary | e }}
+            <div class="box-title">🔍 Detailed Analysis</div>
+            {{ formatted_root_cause | safe }}
         </div>
         <div class="fix-box">
-            <strong>🛠️ Fix Suggestion</strong>
-            {{ fix_suggestion | e }}
+            <div class="box-title">🛠️ Actionable Fix Suggestion</div>
+            {{ formatted_fix | safe }}
         </div>
     </div>
 
     <!-- ═══ ERROR TIMELINE ═══════════════════════════════════ -->
     {% if timeline %}
     <div class="card">
-        <h2><span class="icon">📊</span> Error Timeline</h2>
-        <div class="timeline-container">
-            <div class="timeline-bar" id="timeline-bar">
-                {% set min_time = timeline[0].time if timeline else 0 %}
-                {% set max_time = timeline[-1].time if timeline else 1 %}
-                {% set time_range = max_time - min_time if max_time != min_time else 1 %}
-                {% for event in timeline %}
-                {% set pos = ((event.time - min_time) / time_range * 90 + 5) %}
-                <div class="timeline-event {% if 'FATAL' in event.severity %}fatal{% elif 'ERROR' in event.severity %}error{% else %}warning{% endif %}"
-                     style="left: {{ pos }}%"
-                     title="{{ event.error_id }}: {{ event.message | e }}">
-                    <div class="timeline-label">{{ event.time }}ns</div>
+        <h2><span class="icon">📊</span> Simulation Error Timeline</h2>
+        <div class="timeline-wrapper">
+            <div class="timeline-track-container">
+                <div class="timeline-track">
+                    {% set min_time = timeline[0].time if timeline else 0 %}
+                    {% set max_time = timeline[-1].time if timeline else 1 %}
+                    {% set time_range = max_time - min_time if max_time != min_time else 1 %}
+                    {% for event in timeline %}
+                    {% set pos = ((event.time - min_time) / time_range * 90 + 5) %}
+                    <div class="timeline-event {% if 'FATAL' in event.severity %}fatal{% elif 'ERROR' in event.severity %}error{% else %}warning{% endif %}"
+                         style="left: {{ pos }}%"
+                         data-tooltip="{{ event.time }}ns | {{ event.error_id }} ({{ event.severity }})">
+                    </div>
+                    {% endfor %}
+                </div>
+                <!-- Non-overlapping Axis Ruler Ticks -->
+                <div class="timeline-ruler">
+                    {% for tick in timeline_ticks %}
+                    {% set tick_pos = ((tick - min_time) / time_range * 90 + 5) %}
+                    <div class="timeline-tick" style="left: {{ tick_pos }}%">
+                        <span>{{ tick }}ns</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Event Milestone Stream -->
+            <div class="timeline-stream">
+                {% for event in timeline[:12] %}
+                <div class="timeline-stream-item">
+                    <div class="stream-header">
+                        <span class="stream-time">⏱️ {{ event.time }} ns</span>
+                        <span class="{% if 'FATAL' in event.severity %}badge-fatal{% elif 'ERROR' in event.severity %}badge-error{% else %}badge-warning{% endif %}">
+                            {{ event.severity }}
+                        </span>
+                    </div>
+                    <div style="font-weight:600; color:#e4e6f0; margin-bottom:0.2rem;">{{ event.error_id }}</div>
+                    <div style="color:var(--text-secondary); line-height:1.4;">{{ event.message | e }}</div>
                 </div>
                 {% endfor %}
             </div>
+            {% if timeline | length > 12 %}
+            <p style="text-align:center; color:var(--text-secondary); font-size:0.8rem; margin-top:0.8rem;">
+                Showing top 12 milestone events of {{ timeline | length }} total simulation errors
+            </p>
+            {% endif %}
         </div>
     </div>
     {% endif %}

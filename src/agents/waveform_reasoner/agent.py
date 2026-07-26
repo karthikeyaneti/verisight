@@ -54,13 +54,21 @@ Respond with a JSON object:
 """
 
 
-def waveform_reasoner_node(state: Dict[str, Any]) -> Dict[str, Any]:
+def _to_dict(state) -> Dict[str, Any]:
+    """Normalize state to a dict — handles both dict and Pydantic model."""
+    if isinstance(state, dict):
+        return state
+    return state.model_dump()
+
+
+def waveform_reasoner_node(state) -> Dict[str, Any]:
     """
     LangGraph node: Analyze waveform data at failure points.
 
     Reads:  state["vcd_path"], state["parsed_errors"]
     Writes: state["waveform_evidence"]
     """
+    state = _to_dict(state)
     vcd_path = state.get("vcd_path")
     raw_errors = state.get("parsed_errors", [])
 

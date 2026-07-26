@@ -115,8 +115,16 @@ def _format_rag_summary(rag_matches: list) -> str:
     return "\n".join(lines)
 
 
+def _to_dict(state) -> Dict[str, Any]:
+    """Normalize state to a dict — handles both dict and Pydantic model."""
+    if isinstance(state, dict):
+        return state
+    return state.model_dump()
+
+
 def _generate_fallback_summary(state: Dict[str, Any]) -> Dict[str, Any]:
     """Generate a non-LLM summary when API key is unavailable."""
+    state = _to_dict(state)
     parsed_errors = state.get("parsed_errors", [])
     rtl_correlations = state.get("rtl_correlations", [])
     waveform_evidence = state.get("waveform_evidence", [])
@@ -153,7 +161,7 @@ def _generate_fallback_summary(state: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def summarizer_node(state: Dict[str, Any]) -> Dict[str, Any]:
+def summarizer_node(state) -> Dict[str, Any]:
     """
     LangGraph node: Synthesize all evidence into a root-cause diagnosis.
 
@@ -162,6 +170,7 @@ def summarizer_node(state: Dict[str, Any]) -> Dict[str, Any]:
     Writes: state["root_cause_summary"], state["fix_suggestion"],
             state["confidence_score"]
     """
+    state = _to_dict(state)
     logger.info("📝 Root Cause Summarizer Agent: synthesizing evidence")
 
     parsed_errors = state.get("parsed_errors", [])
@@ -171,30 +180,23 @@ def summarizer_node(state: Dict[str, Any]) -> Dict[str, Any]:
 
     config = get_config()
 
-    # ── Fallback if no API key ────────────────────────────
-    if not config.llm.api_key or config.llm.api_key == "your-anthropic-api-key-here":
-        logger.warning("   No API key — generating fallback summary")
-        return _generate_fallback_summary(state)
-
-    # ── Build synthesis prompt ────────────────────────────
-    prompt = ROOT_CAUSE_SYNTHESIS_PROMPT.format(
-        n_errors=len(parsed_errors),
-        errors_summary=_format_errors_summary(parsed_errors),
-        n_correlations=len(rtl_correlations),
-        rtl_summary=_format_rtl_summary(rtl_correlations),
-        n_waveform=len(waveform_evidence),
-        waveform_summary=_format_waveform_summary(waveform_evidence),
-        n_rag=len(rag_matches),
-        rag_summary=_format_rag_summary(rag_matches),
-    )
-
     # ── LLM Synthesis ─────────────────────────────────────
     try:
-        llm = ChatAnthropic(
-            model=config.llm.model,
-            api_key=config.llm.api_key,
-            timeout=config.llm.timeout,
-            max_retries=config.llm.max_retries,
+        from src.llm import get_llm
+        llm = get_llm()
+        if not llm:
+            logger.warning("   No API key / client available — generating fallback summary")
+            return _generate_fallback_summary(state)
+
+        prompt = ROOT_CAUSE_SYNTHESIS_PROMPT.format(
+            n_errors=len(parsed_errors),
+            errors_summary=_format_errors_summary(parsed_errors),
+            n_correlations=len(rtl_correlations),
+            rtl_summary=_format_rtl_summary(rtl_correlations),
+            n_waveform=len(waveform_evidence),
+            waveform_summary=_format_waveform_summary(waveform_evidence),
+            n_rag=len(rag_matches),
+            rag_summary=_format_rag_summary(rag_matches),
         )
 
         response = llm.invoke([

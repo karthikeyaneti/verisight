@@ -2,7 +2,7 @@
 VeriSight LangGraph Orchestration.
 
 Builds the triage pipeline as a LangGraph StateGraph with:
-  START → Log Parser → [RTL Correlator ‖ Waveform Reasoner] → RAG Lookup → Summarizer → END
+  START → Log Parser → [RTL Correlator → Waveform Reasoner] → RAG Lookup → Summarizer → END
 
 Supports graceful degradation: if VCD is missing, the waveform branch is skipped;
 if RTL files are missing, the RTL correlator branch is skipped.
@@ -11,7 +11,7 @@ if RTL files are missing, the RTL correlator branch is skipped.
 from __future__ import annotations
 
 import logging
-from typing import Literal
+from typing import Any, Dict, List, Literal
 
 from langgraph.graph import StateGraph, START, END
 
@@ -25,54 +25,70 @@ from src.rag.store import rag_lookup_node
 logger = logging.getLogger(__name__)
 
 
-def fan_out_router(state: TriageState) -> Literal["both", "rtl_only", "waveform_only", "direct"]:
-    """
-    Determine which downstream agents to invoke based on available inputs.
+def _to_dict(state) -> dict:
+    """Normalize state to a dict — handles both dict and Pydantic model."""
+    if isinstance(state, dict):
+        return state
+    return state.model_dump()
 
-    Returns:
-        "both"          – RTL files and VCD waveform are both available.
-        "rtl_only"      – Only RTL files provided, skip waveform analysis.
-        "waveform_only" – Only VCD provided, skip RTL correlation.
-        "direct"        – Neither RTL nor VCD available, go straight to RAG.
-    """
-    has_rtl = len(state.rtl_paths) > 0
-    has_vcd = state.vcd_path is not None
 
-    if has_rtl and has_vcd:
-        logger.info("Fan-out: routing to BOTH rtl_correlator and waveform_reasoner")
-        return "both"
-    elif has_rtl:
-        logger.info("Fan-out: routing to rtl_correlator only (no VCD)")
-        return "rtl_only"
+def route_after_log_parser(state) -> str:
+    """
+    Determine the first downstream agent based on available inputs.
+
+    The pipeline runs sequentially:
+      log_parser → rtl_correlator (if RTL) → waveform_reasoner (if VCD) → rag_lookup
+
+    This router decides the FIRST step after log_parser.
+    """
+    state = _to_dict(state)
+    has_rtl = len(state.get("rtl_paths", [])) > 0
+    has_vcd = state.get("vcd_path") is not None
+
+    if has_rtl:
+        logger.info("Routing: log_parser → rtl_correlator")
+        return "rtl_correlator"
     elif has_vcd:
-        logger.info("Fan-out: routing to waveform_reasoner only (no RTL)")
-        return "waveform_only"
+        logger.info("Routing: log_parser → waveform_reasoner (no RTL)")
+        return "waveform_reasoner"
     else:
-        logger.warning("Fan-out: no RTL or VCD provided, skipping to RAG lookup")
-        return "direct"
+        logger.warning("Routing: log_parser → rag_lookup (no RTL or VCD)")
+        return "rag_lookup"
 
 
-def build_triage_graph() -> StateGraph:
+def route_after_rtl(state) -> str:
+    """
+    Decide whether to run waveform analysis after RTL correlation.
+    """
+    state = _to_dict(state)
+    has_vcd = state.get("vcd_path") is not None
+
+    if has_vcd:
+        logger.info("Routing: rtl_correlator → waveform_reasoner")
+        return "waveform_reasoner"
+    else:
+        logger.info("Routing: rtl_correlator → rag_lookup (no VCD)")
+        return "rag_lookup"
+
+
+def build_triage_graph():
     """
     Construct and compile the full triage LangGraph pipeline.
 
     Architecture:
-        ┌─────────────────────────────────────────┐
-        │  START                                   │
-        │    ↓                                     │
-        │  log_parser                              │
-        │    ↓ (conditional fan-out)               │
-        │  ┌──────────────┬───────────────────┐   │
-        │  │rtl_correlator│waveform_reasoner  │   │
-        │  └──────┬───────┴────────┬──────────┘   │
-        │         └───────┬────────┘              │
-        │                 ↓                        │
-        │           rag_lookup                     │
-        │                 ↓                        │
-        │           summarizer                     │
-        │                 ↓                        │
-        │               END                        │
-        └─────────────────────────────────────────┘
+        START
+          ↓
+        log_parser
+          ↓ (conditional)
+        rtl_correlator  ← skipped if no RTL
+          ↓ (conditional)
+        waveform_reasoner  ← skipped if no VCD
+          ↓
+        rag_lookup
+          ↓
+        summarizer
+          ↓
+        END
     """
     graph = StateGraph(TriageState)
 
@@ -85,23 +101,31 @@ def build_triage_graph() -> StateGraph:
 
     # ── Edges ───────────────────────────────────────────────
 
-    # Sequential: START → Log Parser
+    # START → Log Parser (always)
     graph.add_edge(START, "log_parser")
 
-    # Conditional fan-out from Log Parser
+    # Log Parser → conditional routing
     graph.add_conditional_edges(
         "log_parser",
-        fan_out_router,
+        route_after_log_parser,
         {
-            "both": ["rtl_correlator", "waveform_reasoner"],
-            "rtl_only": ["rtl_correlator"],
-            "waveform_only": ["waveform_reasoner"],
-            "direct": ["rag_lookup"],
+            "rtl_correlator": "rtl_correlator",
+            "waveform_reasoner": "waveform_reasoner",
+            "rag_lookup": "rag_lookup",
         },
     )
 
-    # Fan-in: both analysis branches converge at RAG Lookup
-    graph.add_edge("rtl_correlator", "rag_lookup")
+    # RTL Correlator → conditional (waveform or straight to RAG)
+    graph.add_conditional_edges(
+        "rtl_correlator",
+        route_after_rtl,
+        {
+            "waveform_reasoner": "waveform_reasoner",
+            "rag_lookup": "rag_lookup",
+        },
+    )
+
+    # Waveform Reasoner → RAG (always)
     graph.add_edge("waveform_reasoner", "rag_lookup")
 
     # RAG → Summarizer → END

@@ -78,13 +78,21 @@ def _correlate_error_to_rtl(
     return correlations
 
 
-def rtl_correlator_node(state: Dict[str, Any]) -> Dict[str, Any]:
+def _to_dict(state) -> Dict[str, Any]:
+    """Normalize state to a dict — handles both dict and Pydantic model."""
+    if isinstance(state, dict):
+        return state
+    return state.model_dump()
+
+
+def rtl_correlator_node(state) -> Dict[str, Any]:
     """
     LangGraph node: Correlate parsed errors with RTL source locations.
 
     Reads:  state["rtl_paths"], state["parsed_errors"]
     Writes: state["rtl_correlations"]
     """
+    state = _to_dict(state)
     rtl_paths = state.get("rtl_paths", [])
     raw_errors = state.get("parsed_errors", [])
 
